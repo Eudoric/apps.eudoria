@@ -1,8 +1,9 @@
 import { useEffect, useRef, useState, type TouchEvent } from 'react';
-import { Calendar as CalendarIcon, Clock, Star } from 'lucide-react';
+import { Calendar as CalendarIcon, Clock, MapPin, Star } from 'lucide-react';
 import Calendar from './components/Calendar';
 import HolidayChart from './components/HolidayChart';
 import NotificationManager from './components/NotificationManager';
+import RegionalClock from './components/RegionalClock';
 import TimeZones from './components/TimeZones';
 
 // Pages in swipe order. The page is kept in the address (#holidays) so the Back
@@ -11,6 +12,7 @@ const PAGES = [
   { id: 'calendar', label: 'Calendar', Icon: CalendarIcon },
   { id: 'holidays', label: 'Holidays', Icon: Star },
   { id: 'time-zones', label: 'Time Zones', Icon: Clock },
+  { id: 'regional-clock', label: 'Regional Clock', Icon: MapPin },
 ] as const;
 
 const MIN_SWIPE_PX = 60;
@@ -69,14 +71,14 @@ function App() {
         </header>
 
         <nav aria-label="Pages" className="flex justify-center mb-8">
-          <div className="flex gap-1 p-1 bg-white rounded-full shadow-md border border-gray-100">
+          <div className="grid grid-cols-2 sm:flex gap-1 p-1 bg-white rounded-3xl sm:rounded-full shadow-md border border-gray-100">
             {PAGES.map(({ id, label, Icon }, index) => (
               <button
                 key={id}
                 onClick={() => goTo(index)}
                 aria-current={page === index ? 'page' : undefined}
                 className={`
-                  flex items-center gap-1.5 sm:gap-2 px-2.5 sm:px-5 py-2.5 rounded-full text-xs sm:text-sm font-bold whitespace-nowrap transition-colors
+                  flex items-center justify-center gap-2 px-4 sm:px-5 py-2.5 rounded-full text-sm font-bold whitespace-nowrap transition-colors
                   ${page === index ? 'bg-emerald-700 text-white' : 'text-gray-600 hover:bg-emerald-50'}
                 `}
               >
@@ -92,6 +94,7 @@ function App() {
           <div hidden={page !== 0}><Calendar /></div>
           <div hidden={page !== 1}><HolidayChart /></div>
           {page === 2 && <TimeZones />}
+          {page === 3 && <RegionalClock />}
         </main>
 
         <footer className="mt-16 text-center text-gray-500 text-sm">

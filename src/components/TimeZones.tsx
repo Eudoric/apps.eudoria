@@ -1,20 +1,14 @@
-import { useEffect, useState } from 'react';
 import { Clock, Sunrise } from 'lucide-react';
 import { formatNogaDate, WEEK_DAYS } from '../utils/nogaCalendar';
 import {
   DAY_START_HOUR, TIME_ZONES, getZoneClock, getZoneNogaDate,
 } from '../utils/timeZones';
+import { useNow } from '../utils/useNow';
 
 const SUNRISE = `${String(DAY_START_HOUR).padStart(2, '0')}:00`;
 
 const TimeZones = () => {
-  const [now, setNow] = useState(() => new Date());
-
-  // Tick just as each second begins.
-  useEffect(() => {
-    const timer = setTimeout(() => setNow(new Date()), 1000 - (Date.now() % 1000));
-    return () => clearTimeout(timer);
-  }, [now]);
+  const now = useNow();
 
   return (
     <div className="bg-white rounded-3xl shadow-xl border border-gray-100 overflow-hidden">
