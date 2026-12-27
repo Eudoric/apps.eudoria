@@ -20,7 +20,7 @@ export const EUDORIA_EVENTS: EudoriaEvent[] = [
   { month: 1, day: 3, title: "Queen Kalia's Birthday", type: "birthday" },
   { month: 1, day: 4, title: "Deshawn's Birthday", type: "birthday" },
   { month: 1, day: 7, title: "Penina Birthday", type: "birthday" },
-  { month: 1, day: 11, title: "Prince Ken", type: "birthday" },
+  { month: 1, day: 11, title: "Prince Ken's Birthday", type: "birthday" },
   { month: 1, day: 14, title: "Nature Day", type: "holiday" },
   { month: 1, day: 15, title: "Lani's Birthday", type: "birthday" },
   { month: 1, day: 21, title: "Ay'mor", type: "holiday" },
@@ -39,7 +39,7 @@ export const EUDORIA_EVENTS: EudoriaEvent[] = [
   { month: 2, day: 28, title: "Moana's Birthday", type: "birthday" }, // Assumed 28th based on placement
 
   // Maunox
-  { month: 3, day: 21, title: "Eudora Day", type: "rest-day" },
+  { month: 3, day: 21, title: "Eudora's Day", type: "rest-day" },
 
   // Naimara
   { month: 4, day: 10, title: "Nani Marie Birthday", type: "birthday" },
@@ -66,6 +66,7 @@ export const EUDORIA_EVENTS: EudoriaEvent[] = [
   { month: 7, day: 9, title: "Eudora's Day", type: "rest-day" },
 
   // Naaviemun
+  { month: 8, day: 3, title: "Barak Festival Begins", type: "holiday" },
   { month: 8, day: 3, title: "12 Days Fasting Begins / Violet's Birthday", type: "observance" },
   { month: 8, day: 7, title: "Gabi's Birthday", type: "birthday" },
   { month: 8, day: 14, title: "Barak Festival Ends", type: "holiday" },
