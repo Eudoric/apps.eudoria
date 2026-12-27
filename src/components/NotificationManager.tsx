@@ -1,66 +1,62 @@
 import { useEffect, useState } from 'react';
 import { Bell, BellOff } from 'lucide-react';
-import { getNogaDate } from '../utils/nogaCalendar';
-import { EUDORIA_EVENTS } from '../utils/events';
+import { formatNogaDate, getNogaDate } from '../utils/nogaCalendar';
+import { getEventsForDate, type EudoriaEvent } from '../utils/events';
+
+const LABELS: Record<EudoriaEvent['type'], string> = {
+  birthday: '🎂 Birthday',
+  'rest-day': '🕯️ Rest Day',
+  holiday: '✨ Holiday',
+  observance: '✨ Holiday',
+};
+
+async function notifyTodaysEvents() {
+  const today = getNogaDate(new Date());
+  const events = getEventsForDate(today.year, today.month, today.day);
+  if (events.length === 0) return;
+
+  // Phones only allow notifications through the service worker.
+  const registration = 'serviceWorker' in navigator ? await navigator.serviceWorker.ready : null;
+
+  events.forEach(event => {
+    const title = `${LABELS[event.type]}: ${event.title}`;
+    const options = {
+      body: `Today is ${event.title}! Welcome to ${formatNogaDate(today)}.`,
+      icon: `${import.meta.env.BASE_URL}pwa-192x192.png`,
+    };
+    if (registration && 'showNotification' in registration) {
+      registration.showNotification(title, options);
+    } else {
+      new Notification(title, options);
+    }
+  });
+}
 
 const NotificationManager = () => {
-  const [permission, setPermission] = useState<NotificationPermission>('default');
+  const [permission, setPermission] = useState<NotificationPermission>(
+    () => ('Notification' in window ? Notification.permission : 'default')
+  );
 
+  // Runs on load if already allowed, and again when permission is granted.
   useEffect(() => {
-    if ('Notification' in window) {
-      setPermission(Notification.permission);
-    }
-  }, []);
+    if (permission === 'granted') notifyTodaysEvents();
+  }, [permission]);
 
   const requestPermission = async () => {
     if (!('Notification' in window)) {
       alert('This browser does not support desktop notifications');
       return;
     }
-
-    const result = await Notification.requestPermission();
-    setPermission(result);
-
-    if (result === 'granted') {
-      checkForEvents();
-    }
+    setPermission(await Notification.requestPermission());
   };
 
-  const checkForEvents = () => {
-    const today = new Date();
-    const nogaDate = getNogaDate(today);
-    
-    // Find events for today
-    const todaysEvents = EUDORIA_EVENTS.filter(
-      e => e.month === nogaDate.month && e.day === nogaDate.day
-    );
-
-    if (todaysEvents.length > 0) {
-      todaysEvents.forEach(event => {
-        new Notification(`Eudoria Calendar: ${event.title}`, {
-          body: `Today is ${event.title}! (Year ${nogaDate.year})`,
-          icon: '/pwa-192x192.png' // Will use placeholder if missing
-        });
-      });
-    }
-  };
-
-  // Check for events on load if already granted
-  useEffect(() => {
-    if (permission === 'granted') {
-      checkForEvents();
-    }
-  }, [permission]);
-
-  if (permission === 'granted') {
-    return null; // Invisible if already set up
-  }
+  if (permission === 'granted') return null;
 
   return (
     <div className="fixed bottom-4 right-4 z-50">
       <button
         onClick={requestPermission}
-        className="flex items-center gap-2 bg-indigo-600 text-white px-4 py-3 rounded-full shadow-lg hover:bg-indigo-700 transition-all animate-bounce"
+        className="flex items-center gap-2 bg-emerald-600 text-white px-4 py-3 rounded-full shadow-lg hover:bg-emerald-700 transition-all animate-bounce"
       >
         {permission === 'denied' ? <BellOff size={20} /> : <Bell size={20} />}
         <span className="font-medium">

@@ -1,18 +1,95 @@
+import { useEffect, useRef, useState, type TouchEvent } from 'react';
+import { Calendar as CalendarIcon, Star } from 'lucide-react';
 import Calendar from './components/Calendar';
+import HolidayChart from './components/HolidayChart';
 import NotificationManager from './components/NotificationManager';
 
+// Pages in swipe order. The page is kept in the address (#holidays) so the Back
+// button and bookmarks work.
+const PAGES = [
+  { id: 'calendar', label: 'Calendar', Icon: CalendarIcon },
+  { id: 'holidays', label: 'Holidays', Icon: Star },
+] as const;
+
+const MIN_SWIPE_PX = 60;
+
+function pageFromHash(): number {
+  const index = PAGES.findIndex(p => `#${p.id}` === window.location.hash);
+  return Math.max(index, 0);
+}
+
 function App() {
+  const [page, setPage] = useState(pageFromHash);
+  const touchStart = useRef<{ x: number; y: number } | null>(null);
+
+  useEffect(() => {
+    const onHashChange = () => {
+      setPage(pageFromHash());
+      window.scrollTo(0, 0);
+    };
+    window.addEventListener('hashchange', onHashChange);
+    return () => window.removeEventListener('hashchange', onHashChange);
+  }, []);
+
+  const goTo = (index: number) => {
+    if (index !== page && PAGES[index]) window.location.assign(`#${PAGES[index].id}`);
+  };
+
+  const onTouchStart = (e: TouchEvent) => {
+    // Ignore pinches and other multi-finger gestures.
+    touchStart.current = e.touches.length === 1
+      ? { x: e.touches[0].clientX, y: e.touches[0].clientY }
+      : null;
+  };
+
+  const onTouchEnd = (e: TouchEvent) => {
+    const start = touchStart.current;
+    touchStart.current = null;
+    if (!start) return;
+    const dx = e.changedTouches[0].clientX - start.x;
+    const dy = e.changedTouches[0].clientY - start.y;
+    // Only clearly sideways swipes change page, so scrolling isn't affected.
+    if (Math.abs(dx) < MIN_SWIPE_PX || Math.abs(dx) < Math.abs(dy) * 2) return;
+    goTo(page + (dx < 0 ? 1 : -1));
+  };
+
   return (
-    <div className="min-h-screen bg-gray-100 py-12 px-4">
+    <div
+      className="min-h-screen bg-gray-100 py-12 px-4 touch-pan-y touch-pinch-zoom"
+      onTouchStart={onTouchStart}
+      onTouchEnd={onTouchEnd}
+      onTouchCancel={() => { touchStart.current = null; }}
+    >
       <NotificationManager />
       <div className="max-w-4xl mx-auto">
-        <header className="text-center mb-12">
+        <header className="text-center mb-8">
           <h1 className="text-4xl font-extrabold text-gray-900 mb-2">Eudoria Calendar</h1>
           <p className="text-lg text-gray-600">The Sacred Noga Timekeeping System</p>
         </header>
 
+        <nav aria-label="Pages" className="flex justify-center mb-8">
+          <div className="flex gap-1 p-1 bg-white rounded-full shadow-md border border-gray-100">
+            {PAGES.map(({ id, label, Icon }, index) => (
+              <button
+                key={id}
+                onClick={() => goTo(index)}
+                aria-current={page === index ? 'page' : undefined}
+                className={`
+                  flex items-center gap-2 px-5 py-2.5 rounded-full text-sm font-bold transition-colors
+                  ${page === index ? 'bg-emerald-700 text-white' : 'text-gray-600 hover:bg-emerald-50'}
+                `}
+              >
+                <Icon size={16} />
+                {label}
+              </button>
+            ))}
+          </div>
+        </nav>
+
         <main>
-          <Calendar />
+          {/* Hidden rather than removed, so the calendar keeps its place. */}
+          <div hidden={page !== 0}><Calendar /></div>
+          <div hidden={page !== 1}><HolidayChart /></div>
         </main>
 
         <footer className="mt-16 text-center text-gray-500 text-sm">

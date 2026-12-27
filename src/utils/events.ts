@@ -1,3 +1,5 @@
+import { ANCHOR_NOGA_YEAR, DAYS_PER_MONTH, NOGA_YEAR_LENGTH } from './nogaCalendar';
+
 export interface EudoriaEvent {
   month: number; // 0-12
   day: number;
@@ -66,7 +68,8 @@ export const EUDORIA_EVENTS: EudoriaEvent[] = [
   // Naaviemun
   { month: 8, day: 3, title: "12 Days Fasting Begins / Violet's Birthday", type: "observance" },
   { month: 8, day: 7, title: "Gabi's Birthday", type: "birthday" },
-  { month: 8, day: 14, title: "Barak Festival Ends / Eudora's Day", type: "holiday" },
+  { month: 8, day: 14, title: "Barak Festival Ends", type: "holiday" },
+  { month: 8, day: 14, title: "Eudora's Day", type: "rest-day" },
   { month: 8, day: 15, title: "Talia & Tane Birthday", type: "birthday" },
   { month: 8, day: 27, title: "Grazeora", type: "holiday" },
   { month: 8, day: 28, title: "Grazeora", type: "holiday" },
@@ -98,3 +101,20 @@ export const EUDORIA_EVENTS: EudoriaEvent[] = [
   { month: 12, day: 7, title: "Yaum Al-Tahrir Ends", type: "holiday" },
   { month: 12, day: 10, title: "Winter Break Ends", type: "holiday" },
 ];
+
+// Eudora's Day (every rest day) falls one day later each year. The dates listed
+// above are for Year 3025. Past day 28 it rolls into the next month, and past
+// the end of Yahuahor it rolls round to Eudorasis.
+function restDayOfYear(event: EudoriaEvent, year: number): number {
+  const shifted = event.month * DAYS_PER_MONTH + (event.day - 1) + (year - ANCHOR_NOGA_YEAR);
+  return ((shifted % NOGA_YEAR_LENGTH) + NOGA_YEAR_LENGTH) % NOGA_YEAR_LENGTH;
+}
+
+export function getEventsForDate(year: number, month: number, day: number): EudoriaEvent[] {
+  const dayOfYear = month * DAYS_PER_MONTH + (day - 1);
+  return EUDORIA_EVENTS.filter(e =>
+    e.type === 'rest-day'
+      ? restDayOfYear(e, year) === dayOfYear
+      : e.month === month && e.day === day
+  );
+}

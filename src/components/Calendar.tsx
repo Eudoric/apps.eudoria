@@ -1,126 +1,302 @@
 import { useState } from 'react';
-import { ChevronLeft, ChevronRight, Calendar as CalendarIcon, Gift, Utensils, Star, Info } from 'lucide-react';
-import { MONTH_NAMES, WEEK_DAYS, getNogaDate } from '../utils/nogaCalendar';
-import { EUDORIA_EVENTS } from '../utils/events';
+import {
+  ChevronLeft, ChevronRight, ChevronsLeft, ChevronsRight,
+  Calendar as CalendarIcon, Gift, Utensils, Star, Info,
+} from 'lucide-react';
+import { DAYS_PER_MONTH, MONTH_NAMES, NOGA_YEAR_LENGTH, WEEK_DAYS, formatNogaDate, getNogaDate } from '../utils/nogaCalendar';
+import { getEventsForDate, type EudoriaEvent } from '../utils/events';
+
+type View = 'day' | 'week' | 'month' | 'year';
+
+const VIEWS: View[] = ['day', 'week', 'month', 'year'];
+const DAYS_PER_VIEW: Record<View, number> = { day: 1, week: 7, month: DAYS_PER_MONTH, year: NOGA_YEAR_LENGTH };
+const MONTH_DAYS = Array.from({ length: DAYS_PER_MONTH }, (_, i) => i + 1);
+
+function eventColors(type: EudoriaEvent['type'], birthday: string, restDay: string, other: string) {
+  return type === 'birthday' ? birthday : type === 'rest-day' ? restDay : other;
+}
+
+function EventIcon({ type, size }: { type: EudoriaEvent['type']; size: number }) {
+  if (type === 'birthday') return <Gift size={size} />;
+  if (type === 'rest-day') return <Utensils size={size} />;
+  return <Star size={size} />;
+}
 
 const Calendar: React.FC = () => {
   const [currentDate, setCurrentDate] = useState(new Date());
+  const [view, setView] = useState<View>('month');
   const [selectedDay, setSelectedDay] = useState<number | null>(null);
-  
+
   const nogaToday = getNogaDate(new Date());
   const nogaView = getNogaDate(currentDate);
 
-  const changeMonth = (offset: number) => {
+  const moveDays = (days: number) => {
     const nextDate = new Date(currentDate);
-    nextDate.setDate(nextDate.getDate() + (offset * 28));
+    nextDate.setDate(nextDate.getDate() + days);
     setCurrentDate(nextDate);
     setSelectedDay(null);
   };
 
-  const days = Array.from({ length: 28 }, (_, i) => i + 1);
-  
-  const getEventsForDay = (day: number) => {
-    return EUDORIA_EVENTS.filter(e => e.month === nogaView.month && e.day === day);
+  const step = (offset: number) => moveDays(offset * DAYS_PER_VIEW[view]);
+
+  const openMonth = (month: number) => {
+    moveDays((month - nogaView.month) * DAYS_PER_MONTH);
+    setView('month');
   };
 
-  const selectedDayEvents = selectedDay ? getEventsForDay(selectedDay) : [];
+  const eventsOn = (day: number, month = nogaView.month) => getEventsForDate(nogaView.year, month, day);
 
-  return (
-    <div className="max-w-2xl mx-auto space-y-4">
-      <div className="bg-white rounded-3xl shadow-2xl overflow-hidden border border-gray-100">
-        {/* Header */}
-        <div className="bg-gradient-to-r from-purple-700 to-indigo-800 p-6 text-white">
-          <div className="flex justify-between items-center mb-4">
-            <h2 className="text-2xl font-bold flex items-center gap-3">
-              <CalendarIcon className="text-purple-200" size={24} />
-              Noga Calendar
-            </h2>
-            <div className="bg-white/20 px-3 py-1 rounded-full text-sm font-medium backdrop-blur-md">
-              Year {nogaView.year}
-            </div>
-          </div>
-          
-          <div className="flex justify-between items-center">
-            <button onClick={() => changeMonth(-1)} className="p-2 hover:bg-white/10 rounded-full transition-colors">
-              <ChevronLeft size={28} />
-            </button>
-            <div className="text-center">
-              <h3 className="text-3xl font-bold tracking-tight">{MONTH_NAMES[nogaView.month]}</h3>
-            </div>
-            <button onClick={() => changeMonth(1)} className="p-2 hover:bg-white/10 rounded-full transition-colors">
-              <ChevronRight size={28} />
-            </button>
-          </div>
+  const isToday = (day: number, month = nogaView.month) =>
+    nogaToday.day === day && nogaToday.month === month && nogaToday.year === nogaView.year;
+
+  const selectedDayEvents = selectedDay ? eventsOn(selectedDay) : [];
+
+  const renderDay = () => {
+    const events = eventsOn(nogaView.day);
+    return (
+      <div className="p-6 flex flex-col items-center text-center animate-in fade-in zoom-in-95 duration-300">
+        <h3 className="text-4xl font-bold text-emerald-900 mb-2">{MONTH_NAMES[nogaView.month]}</h3>
+        <div
+          className={`
+            w-32 h-32 flex items-center justify-center rounded-full text-6xl font-black mb-6 shadow-xl
+            ${isToday(nogaView.day) ? 'bg-emerald-600 text-white' : 'bg-white border-4 border-emerald-100 text-emerald-800'}
+          `}
+        >
+          {nogaView.day}
         </div>
+        <p className="text-gray-500 uppercase tracking-widest font-bold mb-8">{WEEK_DAYS[nogaView.dayOfWeek]}</p>
+        <div className="w-full max-w-md space-y-3">
+          {events.length > 0 ? (
+            events.map((event, idx) => (
+              <div key={idx} className="flex items-center gap-4 p-4 rounded-2xl bg-gray-50 border border-gray-100 shadow-sm text-left">
+                <div className={`p-3 rounded-xl shrink-0 ${eventColors(event.type, 'bg-pink-100 text-pink-600', 'bg-blue-100 text-blue-600', 'bg-amber-100 text-amber-600')}`}>
+                  <EventIcon type={event.type} size={24} />
+                </div>
+                <div>
+                  <p className="font-bold text-gray-800 text-lg">{event.title}</p>
+                  <p className="text-sm text-gray-500 capitalize">{event.type.replace('-', ' ')}</p>
+                </div>
+              </div>
+            ))
+          ) : (
+            <div className="p-8 bg-gray-50 rounded-2xl border border-dashed border-gray-200 text-gray-400">
+              No events for this day
+            </div>
+          )}
+        </div>
+      </div>
+    );
+  };
 
-        {/* Calendar Grid */}
-        <div className="p-6">
-          <div className="grid grid-cols-7 mb-4">
-            {WEEK_DAYS.map(day => (
-              <div key={day} className="text-center text-xs font-black text-gray-400 uppercase tracking-widest">
+  const renderWeek = () => {
+    const firstDay = Math.floor((nogaView.day - 1) / 7) * 7 + 1;
+    return (
+      <div className="p-4 sm:p-6">
+        <div className="flex justify-between items-center mb-6">
+          <h3 className="text-xl font-bold text-emerald-900">{MONTH_NAMES[nogaView.month]}</h3>
+          <span className="text-sm text-gray-500 font-medium">Week {Math.ceil(nogaView.day / 7)} of 4</span>
+        </div>
+        <div className="grid grid-cols-1 sm:grid-cols-7 gap-3">
+          {WEEK_DAYS.map((weekDay, idx) => {
+            const day = firstDay + idx;
+            const today = isToday(day);
+            return (
+              <div
+                key={day}
+                className={`
+                  min-h-[120px] sm:min-h-[300px] p-3 rounded-xl border flex flex-col relative overflow-hidden
+                  ${today ? 'bg-emerald-50 border-emerald-300 ring-1 ring-emerald-500' : 'bg-white border-gray-100'}
+                `}
+              >
+                <div className="flex justify-between items-start mb-2">
+                  <span className="text-xs font-bold text-gray-400 uppercase">{weekDay}</span>
+                  <span
+                    className={`
+                      w-7 h-7 flex items-center justify-center rounded-full text-sm font-bold
+                      ${today ? 'bg-emerald-600 text-white' : 'text-gray-700 bg-gray-100'}
+                    `}
+                  >
+                    {day}
+                  </span>
+                </div>
+                <div className="space-y-1 overflow-y-auto">
+                  {eventsOn(day).map((event, i) => (
+                    <div
+                      key={i}
+                      className={`
+                        p-1.5 rounded text-xs font-medium border-l-2
+                        ${eventColors(event.type, 'bg-pink-50 border-pink-400 text-pink-700', 'bg-blue-50 border-blue-400 text-blue-700', 'bg-amber-50 border-amber-400 text-amber-800')}
+                      `}
+                    >
+                      {event.title}
+                    </div>
+                  ))}
+                </div>
+              </div>
+            );
+          })}
+        </div>
+      </div>
+    );
+  };
+
+  const renderMonth = () => (
+    <div className="p-4 sm:p-6">
+      <div className="grid grid-cols-7 mb-4">
+        {WEEK_DAYS.map(day => (
+          <div key={day} className="text-center text-xs font-black text-gray-400 uppercase tracking-widest">{day}</div>
+        ))}
+      </div>
+      <div className="grid grid-cols-7 gap-1 sm:gap-2">
+        {MONTH_DAYS.map(day => {
+          const today = isToday(day);
+          return (
+            <button
+              key={day}
+              onClick={() => setSelectedDay(day)}
+              className={`
+                relative h-24 sm:h-32 flex flex-col items-start justify-start p-1.5 rounded-xl border transition-all overflow-hidden group
+                ${today ? 'bg-emerald-50 border-emerald-200 ring-2 ring-emerald-500 ring-offset-2 z-10' : 'border-gray-100 hover:border-emerald-200 hover:bg-emerald-50/30 hover:shadow-md hover:-translate-y-0.5'}
+                ${selectedDay === day ? 'ring-2 ring-emerald-600 ring-offset-1 z-20' : ''}
+              `}
+            >
+              <span className={`text-sm font-bold mb-1 w-6 h-6 flex items-center justify-center rounded-full ${today ? 'bg-emerald-600 text-white' : 'text-gray-700 group-hover:bg-gray-200'}`}>
+                {day}
+              </span>
+              <div className="flex flex-col gap-1 w-full overflow-hidden">
+                {eventsOn(day).map((event, idx) => (
+                  <div
+                    key={idx}
+                    className={`
+                      text-[10px] sm:text-xs truncate px-1.5 py-0.5 rounded-md w-full text-left font-medium flex items-center gap-1
+                      ${eventColors(event.type, 'bg-pink-100 text-pink-700', 'bg-blue-100 text-blue-700', 'bg-amber-100 text-amber-800')}
+                    `}
+                  >
+                    {event.type === 'birthday' && <Gift size={10} className="shrink-0" />}
+                    {event.type === 'rest-day' && <Utensils size={10} className="shrink-0" />}
+                    {event.type === 'holiday' && <Star size={10} className="shrink-0" />}
+                    <span className="truncate">{event.title}</span>
+                  </div>
+                ))}
+              </div>
+            </button>
+          );
+        })}
+      </div>
+    </div>
+  );
+
+  const renderYear = () => (
+    <div className="p-4 sm:p-6 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-6">
+      {MONTH_NAMES.map((name, month) => (
+        <div
+          key={name}
+          className="bg-gray-50 rounded-xl border border-gray-100 p-3 hover:shadow-md transition-shadow cursor-pointer"
+          onClick={() => openMonth(month)}
+        >
+          <h4 className="text-emerald-800 font-bold mb-2 text-center">{name}</h4>
+          <div className="grid grid-cols-7 gap-0.5">
+            {MONTH_DAYS.map(day => (
+              <div
+                key={day}
+                className={`
+                  h-6 rounded-sm text-[8px] flex items-center justify-center font-medium
+                  ${isToday(day, month) ? 'bg-emerald-600 text-white' : eventsOn(day, month).length > 0 ? 'bg-emerald-100 text-emerald-800' : 'text-gray-400 bg-white'}
+                `}
+              >
                 {day}
               </div>
             ))}
           </div>
+        </div>
+      ))}
+    </div>
+  );
 
-          <div className="grid grid-cols-7 gap-2">
-            {days.map(day => {
-              const isToday = 
-                nogaToday.day === day && 
-                nogaToday.month === nogaView.month && 
-                nogaToday.year === nogaView.year;
-              
-              const dayEvents = getEventsForDay(day);
-              const isSelected = selectedDay === day;
+  return (
+    <div className="max-w-6xl mx-auto space-y-6">
+      <div className="bg-white rounded-3xl shadow-2xl overflow-hidden border border-gray-100">
+        {/* Header */}
+        <div className="bg-gradient-to-r from-emerald-700 to-green-900 p-4 sm:p-6 text-white">
+          <div className="flex flex-wrap justify-center sm:justify-between items-center gap-4">
+            <h2 className="text-2xl font-bold flex items-center gap-3 whitespace-nowrap">
+              <CalendarIcon className="text-emerald-200" size={24} />
+              Noga Calendar
+            </h2>
 
-              return (
-                <button 
-                  key={day}
-                  onClick={() => setSelectedDay(day)}
+            <div className="flex items-center gap-2 bg-white/10 px-1 py-1 rounded-full backdrop-blur-md">
+              <button
+                onClick={() => moveDays(-NOGA_YEAR_LENGTH)}
+                aria-label="Previous year"
+                className="p-1 hover:bg-white/20 rounded-full transition-colors text-white/80 hover:text-white"
+              >
+                <ChevronsLeft size={20} />
+              </button>
+              <span className="text-sm font-bold min-w-[80px] text-center px-2">Year {nogaView.year}</span>
+              <button
+                onClick={() => moveDays(NOGA_YEAR_LENGTH)}
+                aria-label="Next year"
+                className="p-1 hover:bg-white/20 rounded-full transition-colors text-white/80 hover:text-white"
+              >
+                <ChevronsRight size={20} />
+              </button>
+            </div>
+
+            <div className="bg-black/20 p-1 rounded-lg flex items-center gap-1 backdrop-blur-sm">
+              {VIEWS.map(v => (
+                <button
+                  key={v}
+                  onClick={() => setView(v)}
+                  aria-pressed={view === v}
                   className={`
-                    relative h-16 sm:h-20 flex flex-col items-center justify-start p-2 rounded-2xl border transition-all
-                    ${isToday ? 'bg-indigo-50 border-indigo-200 ring-2 ring-indigo-500 ring-offset-2' : 'border-gray-50 hover:border-indigo-100 hover:bg-indigo-50/30'}
-                    ${isSelected ? 'bg-indigo-600 border-indigo-600 text-white shadow-lg' : 'text-gray-700'}
+                    px-3 py-1.5 rounded-md text-sm font-semibold capitalize transition-all whitespace-nowrap
+                    ${view === v ? 'bg-white text-emerald-800 shadow-sm' : 'text-emerald-100 hover:bg-white/10'}
                   `}
                 >
-                  <span className={`text-sm font-bold ${isSelected ? 'text-white' : 'text-gray-900'}`}>{day}</span>
-                  <div className="flex flex-wrap gap-0.5 mt-1 justify-center">
-                    {dayEvents.slice(0, 3).map((event, idx) => (
-                      <div 
-                        key={idx} 
-                        className={`w-1.5 h-1.5 rounded-full ${isSelected ? 'bg-white' : event.type === 'birthday' ? 'bg-pink-500' : event.type === 'rest-day' ? 'bg-blue-400' : 'bg-amber-500'}`} 
-                      />
-                    ))}
-                  </div>
+                  {v}
                 </button>
-              );
-            })}
+              ))}
+            </div>
           </div>
+
+          {view !== 'year' && (
+            <div className="flex justify-center items-center gap-4 mt-4">
+              <button onClick={() => step(-1)} aria-label={`Previous ${view}`} className="p-2 hover:bg-white/10 rounded-full transition-colors">
+                <ChevronLeft size={28} />
+              </button>
+              <div className="text-center min-w-[160px]">
+                <h3 className="text-2xl font-bold tracking-tight">
+                  {view === 'day' ? formatNogaDate(nogaView) : MONTH_NAMES[nogaView.month]}
+                </h3>
+              </div>
+              <button onClick={() => step(1)} aria-label={`Next ${view}`} className="p-2 hover:bg-white/10 rounded-full transition-colors">
+                <ChevronRight size={28} />
+              </button>
+            </div>
+          )}
+        </div>
+
+        <div className="bg-white min-h-[400px]">
+          {view === 'day' && renderDay()}
+          {view === 'week' && renderWeek()}
+          {view === 'month' && renderMonth()}
+          {view === 'year' && renderYear()}
         </div>
       </div>
 
       {/* Selected Day Details */}
-      {selectedDay && (
+      {view === 'month' && selectedDay && (
         <div className="bg-white rounded-3xl shadow-xl p-6 border border-gray-100 animate-in fade-in slide-in-from-bottom-4">
           <div className="flex justify-between items-center mb-4 border-b pb-4">
-            <h4 className="text-lg font-bold text-gray-900">
-              {MONTH_NAMES[nogaView.month]} {selectedDay}
-            </h4>
+            <h4 className="text-lg font-bold text-gray-900">{MONTH_NAMES[nogaView.month]} {selectedDay}</h4>
             <span className="text-xs text-gray-500 font-medium">Events</span>
           </div>
-          
           <div className="space-y-3">
             {selectedDayEvents.length > 0 ? (
               selectedDayEvents.map((event, idx) => (
                 <div key={idx} className="flex items-center gap-4 p-3 rounded-2xl bg-gray-50 border border-gray-100">
-                  <div className={`p-2 rounded-xl ${
-                    event.type === 'birthday' ? 'bg-pink-100 text-pink-600' : 
-                    event.type === 'rest-day' ? 'bg-blue-100 text-blue-600' : 
-                    'bg-amber-100 text-amber-600'
-                  }`}>
-                    {event.type === 'birthday' ? <Gift size={20} /> : 
-                     event.type === 'rest-day' ? <Utensils size={20} /> : 
-                     <Star size={20} />}
+                  <div className={`p-2 rounded-xl ${eventColors(event.type, 'bg-pink-100 text-pink-600', 'bg-blue-100 text-blue-600', 'bg-amber-100 text-amber-600')}`}>
+                    <EventIcon type={event.type} size={20} />
                   </div>
                   <div>
                     <p className="font-bold text-gray-800">{event.title}</p>
@@ -137,12 +313,6 @@ const Calendar: React.FC = () => {
           </div>
         </div>
       )}
-
-      {/* Info Card */}
-      <div className="bg-indigo-50 rounded-2xl p-4 text-indigo-800 text-xs">
-        <p className="font-bold mb-1">Eudorian Chronology Note:</p>
-        <p>Current Year: {nogaToday.year}. The calendar is 1,000 years ahead of Gregorian time. Each month starts on Day 1 and ends on Day 28. "Eudora's Day" is observed as a day of rest.</p>
-      </div>
     </div>
   );
 };

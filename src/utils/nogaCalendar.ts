@@ -2,10 +2,13 @@
 // Zendariyah is month index 10 (11th month).
 // Days into Noga year = (10 * 28) + 9 = 289 days.
 
-const ANCHOR_GREGORIAN = new Date(2026, 0, 4); // Jan 4, 2026
-const ANCHOR_NOGA_DAY_OF_YEAR = 289; 
-const ANCHOR_NOGA_YEAR = 3025;
-const NOGA_YEAR_LENGTH = 364;
+const MS_PER_DAY = 1000 * 60 * 60 * 24;
+const ANCHOR_UTC = Date.UTC(2026, 0, 4); // Jan 4, 2026
+const ANCHOR_NOGA_DAY_OF_YEAR = 289;
+
+export const ANCHOR_NOGA_YEAR = 3025;
+export const DAYS_PER_MONTH = 28;
+export const NOGA_YEAR_LENGTH = 364;
 
 export interface NogaDate {
   year: number;
@@ -15,8 +18,8 @@ export interface NogaDate {
 }
 
 export const MONTH_NAMES = [
-  "Eudorasis", "Primoria", "Sera", "Maunox", "Naimara", "Afronox", 
-  "Eudorine", "Suliamun", "Naaviemun", "Kanythos", "Zendariyah", 
+  "Eudorasis", "Primoria", "Sera", "Maunox", "Naimara", "Afronox",
+  "Eudorine", "Suliamun", "Naaviemun", "Kanythos", "Zendariyah",
   "Afrialuna", "Yahuahor"
 ];
 
@@ -24,26 +27,21 @@ export const MONTH_NAMES = [
 export const WEEK_DAYS = ["Day 1", "Day 2", "Day 3", "Day 4", "Day 5", "Day 6", "Day 7"];
 
 export function getNogaDate(date: Date): NogaDate {
-  const diffInMs = date.getTime() - ANCHOR_GREGORIAN.getTime();
-  const diffInDays = Math.floor(diffInMs / (1000 * 60 * 60 * 24));
-  
-  let totalNogaDays = (ANCHOR_NOGA_DAY_OF_YEAR - 1) + diffInDays;
-  let year = ANCHOR_NOGA_YEAR;
-  
-  while (totalNogaDays < 0) {
-    totalNogaDays += NOGA_YEAR_LENGTH;
-    year--;
-  }
-  while (totalNogaDays >= NOGA_YEAR_LENGTH) {
-    totalNogaDays -= NOGA_YEAR_LENGTH;
-    year++;
-  }
+  // Count whole calendar days using the local date, so that daylight saving
+  // time (23- and 25-hour days) can't shift when the Noga day begins.
+  const dateUtc = Date.UTC(date.getFullYear(), date.getMonth(), date.getDate());
+  const diffInDays = Math.round((dateUtc - ANCHOR_UTC) / MS_PER_DAY);
 
-  const month = Math.floor(totalNogaDays / 28);
-  const day = (totalNogaDays % 28) + 1;
-  const dayOfWeek = totalNogaDays % 7;
+  const daysSinceAnchorYear = (ANCHOR_NOGA_DAY_OF_YEAR - 1) + diffInDays;
+  const yearsSinceAnchor = Math.floor(daysSinceAnchorYear / NOGA_YEAR_LENGTH);
+  const dayOfYear = daysSinceAnchorYear - yearsSinceAnchor * NOGA_YEAR_LENGTH;
 
-  return { year, month, day, dayOfWeek };
+  return {
+    year: ANCHOR_NOGA_YEAR + yearsSinceAnchor,
+    month: Math.floor(dayOfYear / DAYS_PER_MONTH),
+    day: (dayOfYear % DAYS_PER_MONTH) + 1,
+    dayOfWeek: dayOfYear % 7,
+  };
 }
 
 export function formatNogaDate(noga: NogaDate): string {
