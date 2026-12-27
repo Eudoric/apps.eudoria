@@ -2,7 +2,7 @@ import { useEffect, useState } from 'react';
 import { Clock, Sunrise } from 'lucide-react';
 import { formatNogaDate, WEEK_DAYS } from '../utils/nogaCalendar';
 import {
-  DAY_START_HOUR, EARTH_PLACES, TIME_ZONES, getEarthClock, getZoneClock, getZoneNogaDate,
+  DAY_START_HOUR, TIME_ZONES, getZoneClock, getZoneNogaDate,
 } from '../utils/timeZones';
 
 const SUNRISE = `${String(DAY_START_HOUR).padStart(2, '0')}:00`;
@@ -52,26 +52,11 @@ const TimeZones = () => {
         })}
       </div>
 
-      <div className="px-6 pb-6 space-y-6">
+      <div className="px-6 pb-6">
         <p className="flex items-start gap-3 text-sm text-gray-700 bg-amber-50 border border-amber-100 rounded-xl p-4">
           <Sunrise size={20} className="text-amber-600 shrink-0" />
           <span>A new day in Eudoria begins at sunrise, {SUNRISE}. The clock keeps counting, and the Noga date moves on. The Calendar page follows Norvayn.</span>
         </p>
-
-        <section>
-          <h3 className="text-lg font-bold text-emerald-900">Matching times</h3>
-          <dl className="mt-3 grid grid-cols-1 sm:grid-cols-3 gap-3">
-            {EARTH_PLACES.map(({ name, timeZone }) => (
-              <div key={name} className="flex sm:block justify-between items-center border border-gray-200 rounded-xl px-4 py-3">
-                <dt className="text-sm text-gray-600">{name}</dt>
-                <dd className="text-2xl font-bold text-gray-900 tabular-nums">{getEarthClock(now, timeZone)}</dd>
-              </div>
-            ))}
-          </dl>
-          <p className="mt-3 text-sm text-gray-600">
-            Wesari always matches Perth. Norvayn matches Israel in summer and is 1 hour ahead of Israel in winter.
-          </p>
-        </section>
       </div>
     </div>
   );

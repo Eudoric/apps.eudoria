@@ -27,12 +27,6 @@ export const TIME_ZONES: TimeZone[] = [
     regions: ['The Heartland', 'Wakan', 'Aurinia', 'Jamara', 'Zalika'] },
 ];
 
-export const EARTH_PLACES = [
-  { name: 'Israel', timeZone: 'Asia/Jerusalem' },
-  { name: 'Perth, Australia', timeZone: 'Australia/Perth' },
-  { name: 'Sydney, Australia', timeZone: 'Australia/Sydney' },
-];
-
 const MS_PER_HOUR = 60 * 60 * 1000;
 
 // The zone's date and time, held in the UTC fields so that the device's own time
@@ -60,10 +54,4 @@ export function getZoneNogaDate(now: Date, zone: TimeZone): NogaDate {
 // "Today" everywhere in the app is Norvayn's day.
 export function getStandardDay(now: Date): Date {
   return getZoneDay(now, 0);
-}
-
-export function getEarthClock(now: Date, timeZone: string): string {
-  return new Intl.DateTimeFormat('en-AU', {
-    timeZone, hour: '2-digit', minute: '2-digit', hourCycle: 'h23',
-  }).format(now);
 }
