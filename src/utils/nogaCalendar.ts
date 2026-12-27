@@ -14,7 +14,7 @@ export interface NogaDate {
   year: number;
   month: number; // 0-12
   day: number;   // 1-28
-  dayOfWeek: number; // 0-6 (Day 1 to Day 7)
+  dayOfWeek: number; // 0-7 (Ilun to Ethol)
 }
 
 export const MONTH_NAMES = [
@@ -23,8 +23,16 @@ export const MONTH_NAMES = [
   "Afrialuna", "Yahuahor"
 ];
 
-// Eudoria uses numbered days for the week
-export const WEEK_DAYS = ["Day 1", "Day 2", "Day 3", "Day 4", "Day 5", "Day 6", "Day 7"];
+// Days are named after the divine numerals 1-8. Every month starts on Ilun, so
+// its 28 days make three full weeks and a short fourth one (Ilun to Quarn).
+export const WEEK_DAYS = ["Ilun", "Dara", "Tryel", "Quarn", "Veyh", "Zerith", "Sephe", "Ethol"];
+export const DAYS_PER_WEEK = WEEK_DAYS.length;
+export const WEEKS_PER_MONTH = Math.ceil(DAYS_PER_MONTH / DAYS_PER_WEEK);
+
+// First day (1, 9, 17 or 25) of the week that a day of the month falls in.
+export function firstDayOfWeek(day: number): number {
+  return Math.floor((day - 1) / DAYS_PER_WEEK) * DAYS_PER_WEEK + 1;
+}
 
 export function getNogaDate(date: Date): NogaDate {
   // Count whole calendar days using the local date, so that daylight saving
@@ -40,7 +48,7 @@ export function getNogaDate(date: Date): NogaDate {
     year: ANCHOR_NOGA_YEAR + yearsSinceAnchor,
     month: Math.floor(dayOfYear / DAYS_PER_MONTH),
     day: (dayOfYear % DAYS_PER_MONTH) + 1,
-    dayOfWeek: dayOfYear % 7,
+    dayOfWeek: (dayOfYear % DAYS_PER_MONTH) % DAYS_PER_WEEK,
   };
 }
 

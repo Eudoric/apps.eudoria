@@ -3,13 +3,15 @@ import {
   ChevronLeft, ChevronRight, ChevronsLeft, ChevronsRight,
   Gift, Utensils, Star, Info,
 } from 'lucide-react';
-import { DAYS_PER_MONTH, MONTH_NAMES, NOGA_YEAR_LENGTH, WEEK_DAYS, formatNogaDate, getNogaDate } from '../utils/nogaCalendar';
+import {
+  DAYS_PER_MONTH, DAYS_PER_WEEK, MONTH_NAMES, NOGA_YEAR_LENGTH, WEEKS_PER_MONTH, WEEK_DAYS,
+  firstDayOfWeek, formatNogaDate, getNogaDate,
+} from '../utils/nogaCalendar';
 import { getEventsForDate, type EudoriaEvent } from '../utils/events';
 
 type View = 'day' | 'week' | 'month' | 'year';
 
 const VIEWS: View[] = ['day', 'week', 'month', 'year'];
-const DAYS_PER_VIEW: Record<View, number> = { day: 1, week: 7, month: DAYS_PER_MONTH, year: NOGA_YEAR_LENGTH };
 const MONTH_DAYS = Array.from({ length: DAYS_PER_MONTH }, (_, i) => i + 1);
 
 function eventColors(type: EudoriaEvent['type'], birthday: string, restDay: string, other: string) {
@@ -37,7 +39,20 @@ const Calendar: React.FC = () => {
     setSelectedDay(null);
   };
 
-  const step = (offset: number) => moveDays(offset * DAYS_PER_VIEW[view]);
+  // Weeks restart each month and the last one is short, so go to the first day
+  // of the next or previous week rather than moving a fixed number of days.
+  const stepWeek = (offset: 1 | -1) => {
+    const firstDay = firstDayOfWeek(nogaView.day);
+    const target = offset === 1
+      ? Math.min(firstDay + DAYS_PER_WEEK, DAYS_PER_MONTH + 1)
+      : firstDay > 1 ? firstDay - DAYS_PER_WEEK : firstDayOfWeek(DAYS_PER_MONTH) - DAYS_PER_MONTH;
+    moveDays(target - nogaView.day);
+  };
+
+  const step = (offset: 1 | -1) => {
+    if (view === 'week') stepWeek(offset);
+    else moveDays(offset * (view === 'day' ? 1 : DAYS_PER_MONTH));
+  };
 
   const openMonth = (month: number) => {
     moveDays((month - nogaView.month) * DAYS_PER_MONTH);
@@ -89,26 +104,27 @@ const Calendar: React.FC = () => {
   };
 
   const renderWeek = () => {
-    const firstDay = Math.floor((nogaView.day - 1) / 7) * 7 + 1;
+    const firstDay = firstDayOfWeek(nogaView.day);
+    const weekDays = WEEK_DAYS.slice(0, DAYS_PER_MONTH - firstDay + 1);
     return (
       <div className="p-4 sm:p-6">
         <div className="flex justify-between items-center mb-6">
           <h3 className="text-xl font-bold text-emerald-900">{MONTH_NAMES[nogaView.month]}</h3>
-          <span className="text-sm text-gray-500 font-medium">Week {Math.ceil(nogaView.day / 7)} of 4</span>
+          <span className="text-sm text-gray-500 font-medium">Week {Math.ceil(nogaView.day / DAYS_PER_WEEK)} of {WEEKS_PER_MONTH}</span>
         </div>
-        <div className="grid grid-cols-1 sm:grid-cols-7 gap-3">
-          {WEEK_DAYS.map((weekDay, idx) => {
+        <div className="grid grid-cols-1 sm:grid-cols-8 gap-2">
+          {weekDays.map((weekDay, idx) => {
             const day = firstDay + idx;
             const today = isToday(day);
             return (
               <div
                 key={day}
                 className={`
-                  min-h-[120px] sm:min-h-[300px] p-3 rounded-xl border flex flex-col relative overflow-hidden
+                  min-h-[120px] sm:min-h-[300px] p-3 rounded-xl border flex flex-col relative overflow-hidden sm:p-2
                   ${today ? 'bg-emerald-50 border-emerald-300 ring-1 ring-emerald-500' : 'bg-white border-gray-100'}
                 `}
               >
-                <div className="flex justify-between items-start mb-2">
+                <div className="flex sm:flex-col-reverse sm:items-center gap-1 justify-between items-start mb-2">
                   <span className="text-xs font-bold text-gray-400 uppercase">{weekDay}</span>
                   <span
                     className={`
@@ -142,12 +158,12 @@ const Calendar: React.FC = () => {
 
   const renderMonth = () => (
     <div className="p-4 sm:p-6">
-      <div className="grid grid-cols-7 mb-4">
+      <div className="grid grid-cols-8 gap-1 sm:gap-2 mb-4">
         {WEEK_DAYS.map(day => (
-          <div key={day} className="text-center text-xs font-black text-gray-400 uppercase tracking-widest">{day}</div>
+          <div key={day} className="text-center text-[9px] sm:text-xs font-black text-gray-400 uppercase tracking-tight sm:tracking-widest">{day}</div>
         ))}
       </div>
-      <div className="grid grid-cols-7 gap-1 sm:gap-2">
+      <div className="grid grid-cols-8 gap-1 sm:gap-2">
         {MONTH_DAYS.map(day => {
           const today = isToday(day);
           return (
@@ -195,7 +211,7 @@ const Calendar: React.FC = () => {
           onClick={() => openMonth(month)}
         >
           <h4 className="text-emerald-800 font-bold mb-2 text-center">{name}</h4>
-          <div className="grid grid-cols-7 gap-0.5">
+          <div className="grid grid-cols-8 gap-0.5">
             {MONTH_DAYS.map(day => (
               <div
                 key={day}
