@@ -93,13 +93,13 @@ export const EUDORIA_EVENTS: EudoriaEvent[] = [
   { month: 11, day: 7, title: "Naveen's Birthday", type: "birthday" },
   { month: 11, day: 14, title: "Eudora's Day", type: "rest-day" },
   { month: 11, day: 17, title: "Zola's Birthday", type: "birthday" },
-  { month: 11, day: 20, title: "Winter Break", type: "holiday" },
+  { month: 11, day: 20, title: "Kinlight Break Begins", type: "holiday" },
   { month: 11, day: 22, title: "Kinlight", type: "holiday" },
   { month: 11, day: 23, title: "Kinlight / Chris Vinji Birthday", type: "holiday" },
   { month: 11, day: 24, title: "Kinlight / Tui Birthday", type: "holiday" },
 
   // Yahuahor
-  { month: 12, day: 10, title: "Winter Break Ends", type: "holiday" },
+  { month: 12, day: 10, title: "Kinlight Break Ends", type: "holiday" },
   { month: 12, day: 20, title: "Yaum Al-Tahrir Begins", type: "holiday" },
   { month: 12, day: 27, title: "Eudora's Day", type: "rest-day" },
   { month: 12, day: 28, title: "Yaum Al-Tahrir Ends", type: "holiday" },
