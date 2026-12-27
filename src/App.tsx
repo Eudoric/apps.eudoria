@@ -55,7 +55,7 @@ function App() {
 
   return (
     <div
-      className="min-h-screen bg-gray-100 py-12 px-4 touch-pan-y touch-pinch-zoom"
+      className="min-h-screen bg-gray-100 pt-12 pb-28 px-4 touch-pan-y touch-pinch-zoom"
       onTouchStart={onTouchStart}
       onTouchEnd={onTouchEnd}
       onTouchCancel={() => { touchStart.current = null; }}
