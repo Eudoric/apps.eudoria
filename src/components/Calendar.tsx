@@ -1,7 +1,7 @@
 import { useState } from 'react';
 import {
   ChevronLeft, ChevronRight, ChevronsLeft, ChevronsRight,
-  Calendar as CalendarIcon, Gift, Utensils, Star, Info,
+  Gift, Utensils, Star, Info,
 } from 'lucide-react';
 import { DAYS_PER_MONTH, MONTH_NAMES, NOGA_YEAR_LENGTH, WEEK_DAYS, formatNogaDate, getNogaDate } from '../utils/nogaCalendar';
 import { getEventsForDate, type EudoriaEvent } from '../utils/events';
@@ -219,11 +219,6 @@ const Calendar: React.FC = () => {
         {/* Header */}
         <div className="bg-gradient-to-r from-emerald-700 to-green-900 p-4 sm:p-6 text-white">
           <div className="flex flex-wrap justify-center sm:justify-between items-center gap-4">
-            <h2 className="text-2xl font-bold flex items-center gap-3 whitespace-nowrap">
-              <CalendarIcon className="text-emerald-200" size={24} />
-              Noga Calendar
-            </h2>
-
             <div className="flex items-center gap-2 bg-white/10 px-1 py-1 rounded-full backdrop-blur-md">
               <button
                 onClick={() => moveDays(-NOGA_YEAR_LENGTH)}
