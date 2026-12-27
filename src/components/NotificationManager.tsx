@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react';
 import { Bell, BellOff } from 'lucide-react';
 import { formatNogaDate, getNogaDate } from '../utils/nogaCalendar';
 import { getEventsForDate, type EudoriaEvent } from '../utils/events';
+import { getStandardDay } from '../utils/timeZones';
 
 const LABELS: Record<EudoriaEvent['type'], string> = {
   birthday: '🎂 Birthday',
@@ -11,7 +12,7 @@ const LABELS: Record<EudoriaEvent['type'], string> = {
 };
 
 async function notifyTodaysEvents() {
-  const today = getNogaDate(new Date());
+  const today = getNogaDate(getStandardDay(new Date()));
   const events = getEventsForDate(today.year, today.month, today.day);
   if (events.length === 0) return;
 

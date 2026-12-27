@@ -55,7 +55,7 @@ const TimeZones = () => {
       <div className="px-6 pb-6 space-y-6">
         <p className="flex items-start gap-3 text-sm text-gray-700 bg-amber-50 border border-amber-100 rounded-xl p-4">
           <Sunrise size={20} className="text-amber-600 shrink-0" />
-          <span>A new day in Eudoria begins at sunrise, {SUNRISE}. The clock keeps counting, and the Noga date moves on.</span>
+          <span>A new day in Eudoria begins at sunrise, {SUNRISE}. The clock keeps counting, and the Noga date moves on. The Calendar page follows Norvayn.</span>
         </p>
 
         <section>

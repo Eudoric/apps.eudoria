@@ -46,9 +46,20 @@ export function getZoneClock(now: Date, zone: TimeZone): string {
   return shifted(now, STANDARD_UTC_OFFSET + zone.offset).toISOString().slice(11, 19);
 }
 
+// The calendar day a zone is on, counting from sunrise, as a date getNogaDate can
+// read. Held at noon so that daylight saving time on the device can't shift it.
+function getZoneDay(now: Date, offset: number): Date {
+  const d = shifted(now, STANDARD_UTC_OFFSET + offset - DAY_START_HOUR);
+  return new Date(d.getUTCFullYear(), d.getUTCMonth(), d.getUTCDate(), 12);
+}
+
 export function getZoneNogaDate(now: Date, zone: TimeZone): NogaDate {
-  const d = shifted(now, STANDARD_UTC_OFFSET + zone.offset - DAY_START_HOUR);
-  return getNogaDate(new Date(d.getUTCFullYear(), d.getUTCMonth(), d.getUTCDate(), 12));
+  return getNogaDate(getZoneDay(now, zone.offset));
+}
+
+// "Today" everywhere in the app is Norvayn's day.
+export function getStandardDay(now: Date): Date {
+  return getZoneDay(now, 0);
 }
 
 export function getEarthClock(now: Date, timeZone: string): string {

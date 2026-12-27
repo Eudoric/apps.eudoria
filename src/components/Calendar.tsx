@@ -8,6 +8,7 @@ import {
   firstDayOfWeek, formatNogaDate, getNogaDate,
 } from '../utils/nogaCalendar';
 import { getEventsForDate, type EudoriaEvent } from '../utils/events';
+import { getStandardDay } from '../utils/timeZones';
 
 type View = 'day' | 'week' | 'month' | 'year';
 
@@ -25,11 +26,11 @@ function EventIcon({ type, size }: { type: EudoriaEvent['type']; size: number })
 }
 
 const Calendar: React.FC = () => {
-  const [currentDate, setCurrentDate] = useState(new Date());
+  const [currentDate, setCurrentDate] = useState(() => getStandardDay(new Date()));
   const [view, setView] = useState<View>('month');
   const [selectedDay, setSelectedDay] = useState<number | null>(null);
 
-  const nogaToday = getNogaDate(new Date());
+  const nogaToday = getNogaDate(getStandardDay(new Date()));
   const nogaView = getNogaDate(currentDate);
 
   const moveDays = (days: number) => {
