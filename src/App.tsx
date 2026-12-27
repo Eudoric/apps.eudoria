@@ -94,6 +94,7 @@ function App() {
 
         <footer className="mt-16 text-center text-gray-500 text-sm">
           <p>&copy; 2026 Apps Eudoria. All rights reserved.</p>
+          <p className="mt-1">3027 - Star Sanctum - Wesari &middot; Norvayn &middot; Sundra</p>
         </footer>
       </div>
     </div>
