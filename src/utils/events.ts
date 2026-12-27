@@ -17,12 +17,13 @@ export const EUDORIA_EVENTS: EudoriaEvent[] = [
   { month: 0, day: 25, title: "Chris & Moana Anniversary", type: "observance" },
 
   // Primoria
+  { month: 1, day: 3, title: "Primrose Triplets' Birthday", type: "birthday" },
   { month: 1, day: 3, title: "Queen Kalia's Birthday", type: "birthday" },
   { month: 1, day: 4, title: "Deshawn's Birthday", type: "birthday" },
   { month: 1, day: 7, title: "Penina Birthday", type: "birthday" },
   { month: 1, day: 11, title: "Prince Ken's Birthday", type: "birthday" },
-  { month: 1, day: 14, title: "Nature Day", type: "holiday" },
   { month: 1, day: 15, title: "Lani's Birthday", type: "birthday" },
+  { month: 1, day: 17, title: "Nature's Day", type: "holiday" },
   { month: 1, day: 21, title: "Ay'mor", type: "holiday" },
   { month: 1, day: 22, title: "Jamal's Birthday", type: "birthday" },
   { month: 1, day: 25, title: "Chris Williams's Birthday", type: "birthday" },
@@ -32,7 +33,7 @@ export const EUDORIA_EVENTS: EudoriaEvent[] = [
   { month: 2, day: 7, title: "Tamah Birthday", type: "birthday" },
   { month: 2, day: 10, title: "Passover Begins", type: "holiday" },
   { month: 2, day: 12, title: "Taniyah Birthday", type: "birthday" },
-  { month: 2, day: 16, title: "Passover Ends", type: "holiday" },
+  { month: 2, day: 17, title: "Passover Ends", type: "holiday" },
   { month: 2, day: 20, title: "Diana Birthday", type: "birthday" },
   { month: 2, day: 23, title: "Eudora's Day", type: "rest-day" },
   { month: 2, day: 25, title: "Mariah, Lulu & Tabitha Birthday", type: "birthday" },
@@ -64,6 +65,7 @@ export const EUDORIA_EVENTS: EudoriaEvent[] = [
 
   // Suliamun
   { month: 7, day: 9, title: "Eudora's Day", type: "rest-day" },
+  { month: 7, day: 26, title: "Wakan Founding Day", type: "holiday" },
 
   // Naaviemun
   { month: 8, day: 3, title: "Barak Festival Begins", type: "holiday" },
@@ -97,10 +99,10 @@ export const EUDORIA_EVENTS: EudoriaEvent[] = [
   { month: 11, day: 24, title: "Kinlight / Tui Birthday", type: "holiday" },
 
   // Yahuahor
-  { month: 12, day: 1, title: "Yaum Al-Tahrir Begins", type: "holiday" },
-  { month: 12, day: 7, title: "Eudora's Day", type: "rest-day" }, // Replaced one 7th entry with rest day
-  { month: 12, day: 7, title: "Yaum Al-Tahrir Ends", type: "holiday" },
   { month: 12, day: 10, title: "Winter Break Ends", type: "holiday" },
+  { month: 12, day: 20, title: "Yaum Al-Tahrir Begins", type: "holiday" },
+  { month: 12, day: 27, title: "Eudora's Day", type: "rest-day" },
+  { month: 12, day: 28, title: "Yaum Al-Tahrir Ends", type: "holiday" },
 ];
 
 // Eudora's Day (every rest day) falls one day later each year. The dates listed
