@@ -27,6 +27,11 @@ export const REGION_CITIES: Record<string, string[]> = {
 
 // Hours ahead of (or, if negative, behind) the region's major city.
 export const CITY_OFFSETS: Record<string, number> = {
+  Tron: -1,
+  Keket: -2,
+  Holden: -2,
+  'North Deaven': -2,
   Audora: -1,
   Memphis: -2,
+  Northland: -4,
 };
