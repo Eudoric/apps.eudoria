@@ -63,8 +63,7 @@ function App() {
       <NotificationManager />
       <div className="max-w-4xl mx-auto">
         <header className="text-center mb-8">
-          <h1 className="text-4xl font-extrabold text-gray-900 mb-2">Eudoria Calendar</h1>
-          <p className="text-lg text-gray-600">The Sacred Noga Timekeeping System</p>
+          <h1 className="text-4xl font-extrabold text-gray-900">Noga Calendar</h1>
         </header>
 
         <nav aria-label="Pages" className="flex justify-center mb-8">
