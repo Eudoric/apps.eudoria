@@ -59,7 +59,9 @@ const Calendar: React.FC = () => {
     setView('month');
   };
 
-  const eventsOn = (day: number, month = nogaView.month) => getEventsForDate(nogaView.year, month, day);
+  // Birthdays are listed on the Holidays page only.
+  const eventsOn = (day: number, month = nogaView.month) =>
+    getEventsForDate(nogaView.year, month, day).filter(e => e.type !== 'birthday');
 
   const isToday = (day: number, month = nogaView.month) =>
     nogaToday.day === day && nogaToday.month === month && nogaToday.year === nogaView.year;

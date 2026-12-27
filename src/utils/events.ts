@@ -44,12 +44,14 @@ export const EUDORIA_EVENTS: EudoriaEvent[] = [
 
   // Naimara
   { month: 4, day: 10, title: "Nani Marie Birthday", type: "birthday" },
-  { month: 4, day: 11, title: "Nubi Independence / Carla's Birthday", type: "holiday" },
+  { month: 4, day: 11, title: "Nubi Independence", type: "holiday" },
+  { month: 4, day: 11, title: "Carla's Birthday", type: "birthday" },
   { month: 4, day: 13, title: "Jouvert de Naime", type: "holiday" },
   { month: 4, day: 14, title: "Deonte Birthday", type: "birthday" },
   { month: 4, day: 15, title: "Eudora's Day", type: "rest-day" },
   { month: 4, day: 18, title: "Sina & Vinny Birthday", type: "birthday" },
-  { month: 4, day: 22, title: "Wine & Watah / Meilani's Birthday", type: "holiday" },
+  { month: 4, day: 22, title: "Wine & Watah", type: "holiday" },
+  { month: 4, day: 22, title: "Meilani's Birthday", type: "birthday" },
   { month: 4, day: 23, title: "Wine & Watah", type: "holiday" },
   { month: 4, day: 24, title: "Wine & Watah", type: "holiday" },
 
@@ -69,7 +71,8 @@ export const EUDORIA_EVENTS: EudoriaEvent[] = [
 
   // Naaviemun
   { month: 8, day: 3, title: "Barak Festival Begins", type: "holiday" },
-  { month: 8, day: 3, title: "12 Days Fasting Begins / Violet's Birthday", type: "observance" },
+  { month: 8, day: 3, title: "12 Days Fasting Begins", type: "observance" },
+  { month: 8, day: 3, title: "Violet's Birthday", type: "birthday" },
   { month: 8, day: 7, title: "Gabi's Birthday", type: "birthday" },
   { month: 8, day: 14, title: "Barak Festival Ends", type: "holiday" },
   { month: 8, day: 14, title: "Eudora's Day", type: "rest-day" },
@@ -95,8 +98,10 @@ export const EUDORIA_EVENTS: EudoriaEvent[] = [
   { month: 11, day: 17, title: "Zola's Birthday", type: "birthday" },
   { month: 11, day: 20, title: "Kinlight Break Begins", type: "holiday" },
   { month: 11, day: 22, title: "Kinlight", type: "holiday" },
-  { month: 11, day: 23, title: "Kinlight / Chris Vinji Birthday", type: "holiday" },
-  { month: 11, day: 24, title: "Kinlight / Tui Birthday", type: "holiday" },
+  { month: 11, day: 23, title: "Kinlight", type: "holiday" },
+  { month: 11, day: 23, title: "Chris Vinji Birthday", type: "birthday" },
+  { month: 11, day: 24, title: "Kinlight", type: "holiday" },
+  { month: 11, day: 24, title: "Tui Birthday", type: "birthday" },
 
   // Yahuahor
   { month: 12, day: 10, title: "Kinlight Break Ends", type: "holiday" },
