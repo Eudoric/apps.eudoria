@@ -1,4 +1,4 @@
-// Anchor: Jan 4, 2026 (Gregorian) is Zendariyah 9, Year 3025.
+// Anchor: Jan 4, 2026 (Gregorian) is Zendariyah 9, Year 2021.
 // Zendariyah is month index 10 (11th month).
 // Days into Noga year = (10 * 28) + 9 = 289 days.
 
@@ -6,7 +6,7 @@ const MS_PER_DAY = 1000 * 60 * 60 * 24;
 const ANCHOR_UTC = Date.UTC(2026, 0, 4); // Jan 4, 2026
 const ANCHOR_NOGA_DAY_OF_YEAR = 289;
 
-export const ANCHOR_NOGA_YEAR = 3025;
+export const ANCHOR_NOGA_YEAR = 2021;
 export const DAYS_PER_MONTH = 28;
 export const NOGA_YEAR_LENGTH = 364;
 

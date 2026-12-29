@@ -112,7 +112,7 @@ export const EUDORIA_EVENTS: EudoriaEvent[] = [
 
 // Eudora's Day (every rest day) comes once a month and falls one day later each
 // year. The year after it reaches the 28th, it starts over on the 4th of that
-// same month. The dates listed above are for Year 3025.
+// same month. The dates listed above are for Year 2021.
 const FIRST_REST_DAY = 4;
 const REST_DAY_CYCLE = DAYS_PER_MONTH - FIRST_REST_DAY + 1;
 
