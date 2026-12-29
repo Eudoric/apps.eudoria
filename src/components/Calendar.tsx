@@ -4,8 +4,8 @@ import {
   Gift, Utensils, Star, Info,
 } from 'lucide-react';
 import {
-  DAYS_PER_MONTH, DAYS_PER_WEEK, MONTH_NAMES, NOGA_YEAR_LENGTH, WEEKS_PER_MONTH, WEEK_DAYS,
-  firstDayOfWeek, formatNogaDate, getNogaDate,
+  DAYS_PER_MONTH, DAYS_PER_WEEK, MONTH_NAMES, NOGA_YEAR_LENGTH, WEEK_DAYS,
+  firstWeekday, formatNogaDate, getNogaDate,
 } from '../utils/nogaCalendar';
 import { getEventsForDate, type EudoriaEvent } from '../utils/events';
 import { getStandardDay } from '../utils/timeZones';
@@ -33,27 +33,28 @@ const Calendar: React.FC = () => {
   const nogaToday = getNogaDate(getStandardDay(new Date()));
   const nogaView = getNogaDate(currentDate);
 
+  const daysFromView = (days: number) => {
+    const date = new Date(currentDate);
+    date.setDate(date.getDate() + days);
+    return date;
+  };
+
   const moveDays = (days: number) => {
-    const nextDate = new Date(currentDate);
-    nextDate.setDate(nextDate.getDate() + days);
-    setCurrentDate(nextDate);
+    setCurrentDate(daysFromView(days));
     setSelectedDay(null);
   };
 
-  // Weeks restart each month and the last one is short, so go to the first day
-  // of the next or previous week rather than moving a fixed number of days.
-  const stepWeek = (offset: 1 | -1) => {
-    const firstDay = firstDayOfWeek(nogaView.day);
-    const target = offset === 1
-      ? Math.min(firstDay + DAYS_PER_WEEK, DAYS_PER_MONTH + 1)
-      : firstDay > 1 ? firstDay - DAYS_PER_WEEK : firstDayOfWeek(DAYS_PER_MONTH) - DAYS_PER_MONTH;
-    moveDays(target - nogaView.day);
-  };
+  const step = (offset: 1 | -1) =>
+    moveDays(offset * (view === 'day' ? 1 : view === 'week' ? DAYS_PER_WEEK : DAYS_PER_MONTH));
 
-  const step = (offset: 1 | -1) => {
-    if (view === 'week') stepWeek(offset);
-    else moveDays(offset * (view === 'day' ? 1 : DAYS_PER_MONTH));
-  };
+  // The Ilun-to-Ethol week being viewed, which can run into the next month or year.
+  const week = WEEK_DAYS.map((_, i) => getNogaDate(daysFromView(i - nogaView.dayOfWeek)));
+  const weekStart = week[0];
+  const weekEnd = week[week.length - 1];
+
+  // Puts day 1 under its weekday in an 8-column grid; the other days follow it.
+  const gridStart = (day: number, month = nogaView.month) =>
+    day === 1 ? { gridColumnStart: firstWeekday(nogaView.year, month) + 1 } : undefined;
 
   const openMonth = (month: number) => {
     moveDays((month - nogaView.month) * DAYS_PER_MONTH);
@@ -61,11 +62,11 @@ const Calendar: React.FC = () => {
   };
 
   // Birthdays are listed on the Holidays page only.
-  const eventsOn = (day: number, month = nogaView.month) =>
-    getEventsForDate(nogaView.year, month, day).filter(e => e.type !== 'birthday');
+  const eventsOn = (day: number, month = nogaView.month, year = nogaView.year) =>
+    getEventsForDate(year, month, day).filter(e => e.type !== 'birthday');
 
-  const isToday = (day: number, month = nogaView.month) =>
-    nogaToday.day === day && nogaToday.month === month && nogaToday.year === nogaView.year;
+  const isToday = (day: number, month = nogaView.month, year = nogaView.year) =>
+    nogaToday.day === day && nogaToday.month === month && nogaToday.year === year;
 
   const selectedDayEvents = selectedDay ? eventsOn(selectedDay) : [];
 
@@ -107,18 +108,15 @@ const Calendar: React.FC = () => {
   };
 
   const renderWeek = () => {
-    const firstDay = firstDayOfWeek(nogaView.day);
-    const weekDays = WEEK_DAYS.slice(0, DAYS_PER_MONTH - firstDay + 1);
+    const crossesMonths = weekStart.month !== weekEnd.month;
     return (
       <div className="p-4 sm:p-6">
-        <div className="flex justify-between items-center mb-6">
-          <h3 className="text-xl font-bold text-emerald-900">{MONTH_NAMES[nogaView.month]}</h3>
-          <span className="text-sm text-gray-500 font-medium">Week {Math.ceil(nogaView.day / DAYS_PER_WEEK)} of {WEEKS_PER_MONTH}</span>
-        </div>
+        <h3 className="text-xl font-bold text-emerald-900 mb-6">
+          {MONTH_NAMES[weekStart.month]} {weekStart.day} &ndash; {crossesMonths && MONTH_NAMES[weekEnd.month]} {weekEnd.day}
+        </h3>
         <div className="grid grid-cols-1 sm:grid-cols-8 gap-2">
-          {weekDays.map((weekDay, idx) => {
-            const day = firstDay + idx;
-            const today = isToday(day);
+          {week.map(({ year, month, day, dayOfWeek }) => {
+            const today = isToday(day, month, year);
             return (
               <div
                 key={day}
@@ -128,7 +126,7 @@ const Calendar: React.FC = () => {
                 `}
               >
                 <div className="flex sm:flex-col-reverse sm:items-center gap-1 justify-between items-start mb-2">
-                  <span className="text-xs font-bold text-gray-400 uppercase">{weekDay}</span>
+                  <span className="text-xs font-bold text-gray-400 uppercase">{WEEK_DAYS[dayOfWeek]}</span>
                   <span
                     className={`
                       w-7 h-7 flex items-center justify-center rounded-full text-sm font-bold
@@ -138,8 +136,11 @@ const Calendar: React.FC = () => {
                     {day}
                   </span>
                 </div>
+                {crossesMonths && (
+                  <p className="text-[10px] font-semibold text-emerald-700 mb-1 sm:text-center">{MONTH_NAMES[month]}</p>
+                )}
                 <div className="space-y-1 overflow-y-auto">
-                  {eventsOn(day).map((event, i) => (
+                  {eventsOn(day, month, year).map((event, i) => (
                     <div
                       key={i}
                       className={`
@@ -172,6 +173,7 @@ const Calendar: React.FC = () => {
           return (
             <button
               key={day}
+              style={gridStart(day)}
               onClick={() => setSelectedDay(day)}
               className={`
                 relative h-24 sm:h-32 flex flex-col items-start justify-start p-1.5 rounded-xl border transition-all overflow-hidden group
@@ -218,6 +220,7 @@ const Calendar: React.FC = () => {
             {MONTH_DAYS.map(day => (
               <div
                 key={day}
+                style={gridStart(day, month)}
                 className={`
                   h-6 rounded-sm text-[8px] flex items-center justify-center font-medium
                   ${isToday(day, month) ? 'bg-emerald-600 text-white' : eventsOn(day, month).length > 0 ? 'bg-emerald-100 text-emerald-800' : 'text-gray-400 bg-white'}
