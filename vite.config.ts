@@ -14,7 +14,8 @@ export default defineConfig({
         name: 'Eudoria Noga Calendar',
         short_name: 'NogaCal',
         description: 'The Sacred Noga Timekeeping System of Eudoria',
-        theme_color: '#4f46e5',
+        theme_color: '#0b1437',
+        background_color: '#0b1437',
         icons: [
           {
             src: 'pwa-192x192.png',

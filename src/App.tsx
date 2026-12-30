@@ -59,7 +59,7 @@ function App() {
 
   return (
     <div
-      className="min-h-screen bg-gray-100 pt-12 pb-28 px-4 touch-pan-y touch-pinch-zoom"
+      className="min-h-screen pt-12 pb-28 px-4 touch-pan-y touch-pinch-zoom"
       onTouchStart={onTouchStart}
       onTouchEnd={onTouchEnd}
       onTouchCancel={() => { touchStart.current = null; }}
@@ -67,7 +67,7 @@ function App() {
       <NotificationManager />
       <div className="max-w-4xl mx-auto">
         <header className="text-center mb-8">
-          <h1 className="text-4xl font-extrabold text-gray-900">Noga Calendar</h1>
+          <h1 className="text-4xl font-extrabold text-white">Noga Calendar</h1>
         </header>
 
         <nav aria-label="Pages" className="flex justify-center mb-8">
@@ -97,7 +97,7 @@ function App() {
           {page === 3 && <RegionalClock />}
         </main>
 
-        <footer className="mt-16 text-center text-gray-500 text-sm">
+        <footer className="mt-16 text-center text-blue-100 text-sm">
           <p>&copy; 2026 Apps Eudoria. All rights reserved.</p>
           <p className="mt-1">2023 - Star Sanctum - Wesari &middot; Norvayn &middot; Sundra</p>
         </footer>
