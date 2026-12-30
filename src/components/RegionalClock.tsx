@@ -49,8 +49,8 @@ const RegionalClock = () => {
   const cities = search ? findCities(search) : UNION_CITIES;
 
   return (
-    <div className="bg-white rounded-3xl shadow-xl border border-gray-100 overflow-hidden">
-      <div className="bg-emerald-900 p-6 text-white">
+    <div className="bg-white/10 backdrop-blur-md rounded-3xl shadow-xl border border-white/15 overflow-hidden">
+      <div className="bg-emerald-400/20 p-6 text-white">
         <h2 className="text-2xl font-bold flex items-center gap-3">
           <MapPin className="text-emerald-200" />
           Regional Clock
@@ -59,9 +59,9 @@ const RegionalClock = () => {
       </div>
 
       <div className="p-6">
-        <label htmlFor="city-search" className="block text-sm font-bold text-gray-700 mb-2">Find a city</label>
+        <label htmlFor="city-search" className="block text-sm font-bold text-white mb-2">Find a city</label>
         <div className="relative">
-          <Search size={18} className="absolute left-4 top-1/2 -translate-y-1/2 text-gray-500 pointer-events-none" />
+          <Search size={18} className="absolute left-4 top-1/2 -translate-y-1/2 text-blue-100 pointer-events-none" />
           <input
             id="city-search"
             type="search"
@@ -69,26 +69,26 @@ const RegionalClock = () => {
             onChange={e => setQuery(e.target.value)}
             placeholder="Type a city, like Memphis"
             autoComplete="off"
-            className="w-full rounded-xl border border-gray-300 bg-white py-3 pl-11 pr-4 text-base text-gray-900 placeholder:text-gray-500 focus:outline-none focus:ring-2 focus:ring-emerald-600"
+            className="w-full rounded-xl border border-white/30 bg-white/10 py-3 pl-11 pr-4 text-base text-white placeholder:text-blue-100 focus:outline-none focus:ring-2 focus:ring-emerald-400"
           />
         </div>
 
         {cities.length === 0 ? (
-          <p role="status" className="py-8 text-center text-gray-600">No city found. Check the spelling and try again.</p>
+          <p role="status" className="py-8 text-center text-blue-100">No city found. Check the spelling and try again.</p>
         ) : (
           <ul className="mt-6 space-y-3">
             {cities.map(({ name, region, majorCity, zone }) => (
-              <li key={name} className="flex flex-wrap items-center justify-between gap-x-4 gap-y-1 bg-gray-50 rounded-xl p-4 border border-gray-100">
+              <li key={name} className="flex flex-wrap items-center justify-between gap-x-4 gap-y-1 bg-white/5 rounded-xl p-4 border border-white/15">
                 <div>
-                  <p className="text-lg font-bold text-gray-900">{name}</p>
-                  <p className="text-sm text-gray-600">{region}, {zone.union} Union</p>
+                  <p className="text-lg font-bold text-white">{name}</p>
+                  <p className="text-sm text-blue-100">{region}, {zone.union} Union</p>
                   {CITY_OFFSETS[name] && (
-                    <p className="text-sm text-gray-600">{describeOffset(CITY_OFFSETS[name])} {majorCity}</p>
+                    <p className="text-sm text-blue-100">{describeOffset(CITY_OFFSETS[name])} {majorCity}</p>
                   )}
                 </div>
                 <div className="sm:text-right">
-                  <p className="text-3xl font-bold text-emerald-800 tabular-nums">{getZoneClock(now, zone)}</p>
-                  <p className="text-sm text-gray-600">{formatNogaDate(getZoneNogaDate(now, zone))}</p>
+                  <p className="text-3xl font-bold text-emerald-200 tabular-nums">{getZoneClock(now, zone)}</p>
+                  <p className="text-sm text-blue-100">{formatNogaDate(getZoneNogaDate(now, zone))}</p>
                 </div>
               </li>
             ))}

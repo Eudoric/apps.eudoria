@@ -3,6 +3,7 @@
 /* Midnight blue sky with stars. It is a fixed layer behind the page, because
    phones handle "background-attachment: fixed" badly. */
 html {
+  color-scheme: dark;
   background-color: #0b1437;
 }
 

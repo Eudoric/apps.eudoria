@@ -8,8 +8,8 @@ const CELEBRATIONS = EUDORIA_EVENTS
   .sort((a, b) => a.month - b.month || a.day - b.day);
 
 const HolidayChart = () => (
-  <div className="bg-white rounded-3xl shadow-xl border border-gray-100 overflow-hidden">
-    <div className="bg-emerald-900 p-6 text-white">
+  <div className="bg-white/10 backdrop-blur-md rounded-3xl shadow-xl border border-white/15 overflow-hidden">
+    <div className="bg-emerald-400/20 p-6 text-white">
       <h2 className="text-2xl font-bold flex items-center gap-3">
         <Star className="text-emerald-200" />
         Holidays & Observances Chart
@@ -21,25 +21,25 @@ const HolidayChart = () => (
         const events = CELEBRATIONS.filter(e => e.month === month);
         if (events.length === 0) return null;
         return (
-          <div key={name} className="bg-gray-50 rounded-xl p-4 border border-gray-100 hover:shadow-md transition-shadow">
-            <div className="flex justify-between items-center mb-3 border-b border-gray-200 pb-2">
-              <h3 className="font-bold text-emerald-900">{name}</h3>
-              <span className="text-xs font-semibold bg-emerald-100 text-emerald-800 px-2 py-0.5 rounded-full">
+          <div key={name} className="bg-white/5 rounded-xl p-4 border border-white/15 hover:shadow-md transition-shadow">
+            <div className="flex justify-between items-center mb-3 border-b border-white/15 pb-2">
+              <h3 className="font-bold text-emerald-200">{name}</h3>
+              <span className="text-xs font-semibold bg-emerald-400/20 text-emerald-200 px-2 py-0.5 rounded-full">
                 {events.length} {events.length === 1 ? 'Event' : 'Events'}
               </span>
             </div>
             <ul className="space-y-2.5">
               {events.map((event, idx) => (
                 <li key={idx} className="flex items-start gap-2.5 text-sm">
-                  <span className="font-mono font-bold text-gray-400 min-w-[20px] text-right">{event.day}</span>
+                  <span className="font-mono font-bold text-blue-200 min-w-[20px] text-right">{event.day}</span>
                   <div className="mt-0.5 shrink-0">
-                    {event.type === 'birthday' ? <Gift size={14} className="text-pink-500" />
-                      : event.type === 'holiday' ? <Star size={14} className="text-amber-500" />
-                      : <Info size={14} className="text-blue-500" />}
+                    {event.type === 'birthday' ? <Gift size={14} className="text-pink-200" />
+                      : event.type === 'holiday' ? <Star size={14} className="text-amber-200" />
+                      : <Info size={14} className="text-blue-200" />}
                   </div>
                   <div className="flex flex-col">
-                    <span className="text-gray-800 font-medium leading-tight">{event.title}</span>
-                    <span className="text-[10px] text-gray-400 uppercase tracking-wide font-bold">{event.type}</span>
+                    <span className="text-white font-medium leading-tight">{event.title}</span>
+                    <span className="text-[10px] text-blue-200 uppercase tracking-wide font-bold">{event.type}</span>
                   </div>
                 </li>
               ))}

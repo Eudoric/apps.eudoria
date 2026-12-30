@@ -57,7 +57,7 @@ const NotificationManager = () => {
     <div className="fixed bottom-4 right-4 z-50">
       <button
         onClick={requestPermission}
-        className="flex items-center gap-2 bg-emerald-600 text-white px-4 py-3 rounded-full shadow-lg hover:bg-emerald-700 transition-all animate-bounce"
+        className="flex items-center gap-2 bg-emerald-700 text-white px-4 py-3 rounded-full shadow-lg hover:bg-emerald-800 transition-all animate-bounce"
       >
         {permission === 'denied' ? <BellOff size={20} /> : <Bell size={20} />}
         <span className="font-medium">

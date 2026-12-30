@@ -71,7 +71,7 @@ function App() {
         </header>
 
         <nav aria-label="Pages" className="flex justify-center mb-8">
-          <div className="grid grid-cols-2 sm:flex gap-1 p-1 bg-white rounded-3xl sm:rounded-full shadow-md border border-gray-100">
+          <div className="grid grid-cols-2 sm:flex gap-1 p-1 bg-white/10 backdrop-blur-md rounded-3xl sm:rounded-full shadow-md border border-white/15">
             {PAGES.map(({ id, label, Icon }, index) => (
               <button
                 key={id}
@@ -79,7 +79,7 @@ function App() {
                 aria-current={page === index ? 'page' : undefined}
                 className={`
                   flex items-center justify-center gap-2 px-4 sm:px-5 py-2.5 rounded-full text-sm font-bold whitespace-nowrap transition-colors
-                  ${page === index ? 'bg-emerald-700 text-white' : 'text-gray-600 hover:bg-emerald-50'}
+                  ${page === index ? 'bg-emerald-400/30 text-white' : 'text-blue-100 hover:bg-emerald-400/20'}
                 `}
               >
                 <Icon size={16} />
